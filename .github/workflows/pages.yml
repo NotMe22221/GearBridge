@@ -1,0 +1,49 @@
+# Builds, checks and tests GearBridge, then publishes public/ to GitHub Pages.
+# Nothing is deployed unless every check passes.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # TypeScript build, reference network check, public-artifact checks
+      # (runtime hashes, secrets, no demo data), and all tests.
+      - run: npm test
+      - name: Fail if the build changed committed files
+        run: git diff --exit-code -- public
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+          # Keep .well-known/ (discovery files).
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
