@@ -222,6 +222,8 @@ export interface PlanStop {
   spareMinutes: number;
   calc: string[];
   sources: string[];
+  /** The same times as minutes after midnight, for drawing the timeline. */
+  minutes: { leave: Minutes; arrive: Minutes; start: Minutes; done: Minutes; opens: Minutes; closes: Minutes };
 }
 
 export interface ExcludedLine {
@@ -240,6 +242,9 @@ export interface PickupPlan {
   excluded: ExcludedLine[];
   finishAt: string | null;
   splitPickup: boolean;
+  /** The stop with the least time to spare before its desk closes. */
+  tightest: { deskName: string; spareMinutes: number } | null;
+  startMinutes: Minutes;
   summary: string;
   sources: string[];
   dataSource: string;
@@ -309,7 +314,7 @@ export function planPickup(data: DeskData, request: RequestLine[], scenario: Sce
   };
   if (request.length === 0) {
     return { ...common, status: "empty_request", stops: [], excluded: [], finishAt: null, splitPickup: false,
-      summary: "Your request is empty. Add equipment to plan a pickup.", sources: [] };
+      tightest: null, startMinutes: scenario.startTime, summary: "Your request is empty. Add equipment to plan a pickup.", sources: [] };
   }
   const stock = checkStock(data, request, scenario, outages);
   const usable = stock.lines.map((line) => new Set(line.usableDeskIds.map((id) => data.desks.findIndex((d) => d.id === id))));
@@ -359,6 +364,7 @@ export function planPickup(data: DeskData, request: RequestLine[], scenario: Sce
       spareMinutes: desk.closes - v.done,
       calc,
       sources: [desk.stockSource, desk.hoursSource, data.travel.source],
+      minutes: { leave: clock, arrive: v.arrive, start: v.start, done: v.done, opens: desk.opens, closes: desk.closes },
     });
     at = desk.locationId;
     clock = v.done;
@@ -395,6 +401,9 @@ export function planPickup(data: DeskData, request: RequestLine[], scenario: Sce
     summary = `${split ? `Split pickup: ${stops.length} stops` : "One stop"} (${stops.map((s) => s.deskName).join(" → ")}), done by ${finishAt}.`;
     if (status === "partial") summary += ` ${excluded.length} item(s) cannot be included; see the reasons.`;
   }
+  const tight = stops.reduce<PlanStop | null>((m, x) => (!m || x.spareMinutes < m.spareMinutes ? x : m), null);
+  const tightest = tight ? { deskName: tight.deskName, spareMinutes: tight.spareMinutes } : null;
+  if (tightest) summary += ` Tightest margin: ${formatDuration(tightest.spareMinutes)} before ${tightest.deskName} closes.`;
   const sources = [...new Set(stops.flatMap((s) => s.sources))];
-  return { ...common, status, stops, excluded, finishAt, splitPickup: split, summary, sources };
+  return { ...common, status, stops, excluded, finishAt, splitPickup: split, tightest, startMinutes: scenario.startTime, summary, sources };
 }

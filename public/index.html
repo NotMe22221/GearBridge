@@ -37,23 +37,52 @@
     <section class="card" aria-labelledby="data-heading">
       <h2 id="data-heading">0 · Your desks</h2>
       <p id="data-status"></p>
-      <p>Load the desks you use, as JSON: their hours, checkout time, what they have and when it was checked, and walking times. The format is in <a href="DATA_FORMAT.md">DATA_FORMAT.md</a>. GearBridge checks every field before using it.</p>
-      <label for="data-text" class="block-label">Desk data (JSON)</label>
-      <textarea id="data-text" rows="8" spellcheck="false" placeholder="Paste your desk data here, choose a .json file, or start from the empty template."></textarea>
-      <div class="inline-form">
-        <button id="data-load" type="button" class="primary">Load</button>
-        <label class="file-label">Import .json file <input id="data-file" type="file" accept="application/json,.json"></label>
-        <button id="data-template" type="button" class="secondary">Empty template</button>
-        <button id="data-export" type="button" class="secondary">Show my data as JSON</button>
-        <button id="data-clear" type="button" class="link-button">Clear my data</button>
-      </div>
+      <p class="lead">GearBridge ships empty: it only plans with desks <strong>you</strong> enter. Type one line per desk, item and walk below, or import a JSON file. Every field is checked before it is used.</p>
+      <form id="quick-form" class="quick-form" novalidate>
+        <div class="quick-row">
+          <label>Where this data comes from <input id="q-source" type="text" maxlength="200" placeholder="e.g. desk web pages and a call to each desk"></label>
+          <label>Day it applies to (optional) <input id="q-day" type="text" maxlength="60"></label>
+        </div>
+        <div class="quick-grid">
+          <label>Desks <span class="fmt">Desk name | Place | opens HH:MM | closes HH:MM | checkout minutes</span>
+            <textarea id="q-desks" rows="4" spellcheck="false"></textarea></label>
+          <label>Stock <span class="fmt">Desk name | Item | count | checked at HH:MM | out (optional)</span>
+            <textarea id="q-stock" rows="4" spellcheck="false"></textarea></label>
+          <label>Other places you start from <span class="fmt">one place name per line</span>
+            <textarea id="q-places" rows="4" spellcheck="false"></textarea></label>
+          <label>Walking minutes <span class="fmt">Place | Place | minutes</span>
+            <textarea id="q-walking" rows="4" spellcheck="false"></textarea></label>
+        </div>
+        <div class="inline-form">
+          <button id="q-load" type="submit" class="primary">Build plan data</button>
+          <button id="q-fill" type="button" class="secondary">List missing walking times</button>
+          <button id="q-edit" type="button" class="secondary">Edit my loaded data</button>
+          <button id="data-clear" type="button" class="link-button">Clear my data</button>
+        </div>
+      </form>
       <p id="data-message" class="message" role="status"></p>
       <ul id="data-errors" class="data-errors" hidden></ul>
+      <details class="json-import">
+        <summary>Import or paste JSON instead</summary>
+        <p>The JSON format is in <a href="DATA_FORMAT.md">DATA_FORMAT.md</a>.</p>
+        <label for="data-text" class="block-label">Desk data (JSON)</label>
+        <textarea id="data-text" rows="8" spellcheck="false" placeholder="Paste your desk data JSON here, or choose a .json file."></textarea>
+        <div class="inline-form">
+          <button id="data-load" type="button" class="primary">Load JSON</button>
+          <label class="file-label">Import .json file <input id="data-file" type="file" accept="application/json,.json"></label>
+          <button id="data-template" type="button" class="secondary">Empty template</button>
+          <button id="data-export" type="button" class="secondary">Show my data as JSON</button>
+        </div>
+      </details>
     </section>
 
     <section id="empty-state" class="card empty-state" aria-labelledby="empty-heading">
       <h2 id="empty-heading">No desk data yet</h2>
-      <p>GearBridge ships with no desks, stock or hours, so there is nothing to plan yet. Load your own desk data above. Then pick the equipment you need, and GearBridge and its agents will build a pickup plan with the time calculation and sources for each stop.</p>
+      <ol class="steps">
+        <li><strong>Enter your desks above</strong>: hours, what they hold, and walking times. About a minute for two desks.</li>
+        <li><strong>Pick the equipment you need.</strong> GearBridge finds one walk that collects it before each desk closes, splitting across desks when no single desk has everything.</li>
+        <li><strong>Ask the agents</strong> why an item was left out, to drop an item, or to hold the plan. Every time is shown with its maths and your source.</li>
+      </ol>
     </section>
 
     <div id="planner" class="grid" hidden>

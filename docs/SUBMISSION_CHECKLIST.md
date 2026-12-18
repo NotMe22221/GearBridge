@@ -44,6 +44,13 @@ Sources: Devpost official rules (sections 1, 3, 4, 6) and the Overview page, rea
 | English materials | all English | Done |
 | Free, unrestricted access for testing until the judging period ends (Jan 18, 2027, 5 pm PT) | keep the repo public and Pages on; every push to `main` redeploys, so avoid risky pushes during judging | **You** |
 
+## D0. Official Stage 1 script
+
+| Requirement | Proof | Status |
+| --- | --- | --- |
+| `node conformance/check_site.mjs <URL>` from the agentic-web repo returns PASS on the exact submitted URL (announced in Devpost Updates, Dec 17) | run 2026-12-17 on https://notme22221.github.io/GearBridge/: **PASS** (details in `JUDGING_REVIEW.md`) | Done; re-run after every deploy and just before submitting |
+| P2: a real model accepts the page's request | needs `CONFORMANCE_OPENAI_API_KEY` set (one short request) | **You**: optional, with a low-limit key |
+
 ## D. Spec 0.1.0 checks (§3.3 files, §3.1 runtime, §4 inference, §5 security, §6 interop)
 
 | Requirement | Proof | Status |
@@ -68,7 +75,7 @@ Sources: Devpost official rules (sections 1, 3, 4, 6) and the Overview page, rea
 
 | Check | Result |
 | --- | --- |
-| Build and all checks (`npm test`) | pass: TypeScript, reference network check (1 deliberate warning: no CRUSE), 36 public checks, 41 tests |
+| Build and all checks (`npm test`) | pass: TypeScript, reference network check (1 deliberate warning: no CRUSE), 36 public checks, 47 tests |
 | Clean browser session | pass (details in `SPEC_CONFORMANCE.md`) |
 | Exposed secrets | none in any project file or `public/`; the scanner was shown to flag a planted fake key |
 | Copied assets | runtime, build script and test helper copied unchanged under Apache-2.0 and credited; CSS variables and mount markup adapted from the same skill (credited); favicon drawn for this project; no images, fonts or music |

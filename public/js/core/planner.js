@@ -175,7 +175,7 @@ export function planPickup(data, request, scenario, outages) {
     };
     if (request.length === 0) {
         return { ...common, status: "empty_request", stops: [], excluded: [], finishAt: null, splitPickup: false,
-            summary: "Your request is empty. Add equipment to plan a pickup.", sources: [] };
+            tightest: null, startMinutes: scenario.startTime, summary: "Your request is empty. Add equipment to plan a pickup.", sources: [] };
     }
     const stock = checkStock(data, request, scenario, outages);
     const usable = stock.lines.map((line) => new Set(line.usableDeskIds.map((id) => data.desks.findIndex((d) => d.id === id))));
@@ -227,6 +227,7 @@ export function planPickup(data, request, scenario, outages) {
             spareMinutes: desk.closes - v.done,
             calc,
             sources: [desk.stockSource, desk.hoursSource, data.travel.source],
+            minutes: { leave: clock, arrive: v.arrive, start: v.start, done: v.done, opens: desk.opens, closes: desk.closes },
         });
         at = desk.locationId;
         clock = v.done;
@@ -266,6 +267,10 @@ export function planPickup(data, request, scenario, outages) {
         if (status === "partial")
             summary += ` ${excluded.length} item(s) cannot be included; see the reasons.`;
     }
+    const tight = stops.reduce((m, x) => (!m || x.spareMinutes < m.spareMinutes ? x : m), null);
+    const tightest = tight ? { deskName: tight.deskName, spareMinutes: tight.spareMinutes } : null;
+    if (tightest)
+        summary += ` Tightest margin: ${formatDuration(tightest.spareMinutes)} before ${tightest.deskName} closes.`;
     const sources = [...new Set(stops.flatMap((s) => s.sources))];
-    return { ...common, status, stops, excluded, finishAt, splitPickup: split, summary, sources };
+    return { ...common, status, stops, excluded, finishAt, splitPickup: split, tightest, startMinutes: scenario.startTime, summary, sources };
 }

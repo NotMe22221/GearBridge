@@ -126,3 +126,37 @@ body > dialog:not(.review-dialog) button + button { margin-left: 8px; }
   .grid { grid-template-columns: 1fr; }
   .assistant-panels { grid-template-columns: 1fr; }
 }
+
+/* Quick entry */
+.lead { font-size: 1.02rem; }
+.quick-form label { display: block; font-weight: 600; font-size: 0.92rem; }
+.quick-form input[type="text"] { width: 100%; font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid #b9c1cd; border-radius: 6px; margin-top: 3px; }
+.quick-row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 10px; }
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.quick-grid textarea { margin-top: 3px; font-weight: 400; }
+.fmt { display: block; font-weight: 400; font-size: 0.8rem; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+.json-import { margin-top: 10px; }
+.json-import summary { cursor: pointer; color: #1b5fb8; }
+.steps { text-align: left; max-width: 640px; margin: 10px auto 0; color: var(--ink); }
+.steps li { margin: 6px 0; }
+
+/* Plan timeline */
+.timeline { margin: 14px 0 6px; }
+.timeline-bar { position: relative; height: 30px; background: #eef1f5; border-radius: 6px; margin-top: 22px; }
+.tl-seg { position: absolute; top: 6px; height: 18px; border-radius: 3px; }
+.tl-walk, .key.tl-walk { background: #9cc9b9; }
+.tl-wait, .key.tl-wait { background: repeating-linear-gradient(45deg, #e7c76a, #e7c76a 4px, #f6e5b3 4px, #f6e5b3 8px); }
+.tl-checkout, .key.tl-checkout { background: var(--brand); }
+.tl-stop-label { position: absolute; top: -20px; transform: translateX(-2px); font-size: 0.75rem; font-weight: 700; color: var(--brand); }
+.tl-close { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--bad-ink); }
+.tl-close span { position: absolute; top: 34px; left: 0; transform: translateX(-50%); white-space: nowrap; font-size: 0.72rem; color: var(--bad-ink); }
+.tl-scale { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-top: 18px; }
+.timeline figcaption { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.key { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: middle; margin-left: 8px; }
+.key.tl-close-key { border-left: 2px dashed var(--bad-ink); width: 2px; border-radius: 0; }
+
+@media (max-width: 860px) {
+  .quick-row, .quick-grid { grid-template-columns: 1fr; }
+}
+.tl-close.tl-close-right span { transform: translateX(-100%); }
+.tl-close.tl-close-left span { transform: none; }

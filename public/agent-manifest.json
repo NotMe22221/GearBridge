@@ -78,6 +78,20 @@
       "build_pickup_plan",
       "remove_item",
       "request_demo_hold"
-    ]
+    ],
+    "effects": {
+      "read": [
+        "get_request",
+        "check_stock",
+        "check_hours_travel",
+        "build_pickup_plan"
+      ],
+      "write": [
+        "remove_item"
+      ],
+      "irreversible": [
+        "request_demo_hold"
+      ]
+    }
   }
 }

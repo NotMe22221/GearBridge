@@ -3,6 +3,7 @@
 // agents call. Then boots the agent runtime. No desk data ships with the page.
 import { formatTime, parseInputTime, toInputTime } from "../core/clock.js";
 import { EMPTY_TEMPLATE, LIMITS, datasetToJson, parseDatasetText } from "../core/dataset.js";
+import { dataToQuick, missingWalkingLines, parseQuickEntry } from "../core/quick-entry.js";
 import { checkHoursTravel, deskStockView } from "../core/planner.js";
 import { MAX_QUANTITY } from "../core/store.js";
 import { openReviewDialog } from "./dialog.js";
@@ -53,25 +54,79 @@ function dataNote(text, kind) {
     box.textContent = text;
     box.className = `message ${kind}`;
 }
-function loadFromText(text, from) {
+function acceptData(data, from, scroll = true) {
+    showDataErrors([]);
+    page.loadData(data, nowMinutes());
+    try {
+        localStorage.setItem(STORAGE_KEY, datasetToJson(data));
+    }
+    catch {
+        // Storage can be unavailable (private mode); the data still works for this tab.
+    }
+    dataNote(`Loaded ${data.desks.length} desk(s), ${data.items.length} item(s), ${data.stock.length} stock row(s) from ${from}. Saved in this browser only.`, "ok");
+    say("Data loaded. Now add the equipment you need.", "info");
+    if (scroll)
+        document.getElementById("request-heading")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function loadFromText(text, from, scroll = true) {
     const result = parseDatasetText(text);
     if (!result.ok) {
         showDataErrors(result.errors);
         dataNote(`Not loaded: ${result.errors.length} problem(s) in ${from}. Nothing was changed.`, "warn");
         return false;
     }
-    showDataErrors([]);
-    page.loadData(result.data, nowMinutes());
-    try {
-        localStorage.setItem(STORAGE_KEY, text);
-    }
-    catch {
-        // Storage can be unavailable (private mode); the data still works for this tab.
-    }
-    const d = result.data;
-    dataNote(`Loaded ${d.desks.length} desk(s), ${d.items.length} item(s), ${d.stock.length} stock row(s) from ${from}. Saved in this browser only.`, "ok");
-    say("Data loaded. Add the equipment you need to plan a pickup.", "info");
+    acceptData(result.data, from, scroll);
     return true;
+}
+function readQuick() {
+    const v = (id) => byId(id).value;
+    return { source: v("q-source"), dayLabel: v("q-day"), places: v("q-places"), desks: v("q-desks"), stock: v("q-stock"), walking: v("q-walking") };
+}
+function writeQuick(q) {
+    const set = (id, value) => { byId(id).value = value; };
+    set("q-source", q.source);
+    set("q-day", q.dayLabel);
+    set("q-places", q.places);
+    set("q-desks", q.desks);
+    set("q-stock", q.stock);
+    set("q-walking", q.walking);
+}
+function setupQuickForm() {
+    byId("quick-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const result = parseQuickEntry(readQuick());
+        if (!result.ok) {
+            showDataErrors(result.errors);
+            dataNote(`Not loaded: ${result.errors.length} problem(s) to fix. Nothing was changed.`, "warn");
+            return;
+        }
+        acceptData(result.data, "the form");
+    });
+    byId("q-fill").addEventListener("click", () => {
+        const q = readQuick();
+        const missing = missingWalkingLines(q);
+        if (!q.desks.trim()) {
+            dataNote("Enter your desks first, then list the walking times they need.", "warn");
+            return;
+        }
+        if (!missing.length) {
+            dataNote("Every walking time the planner needs is already listed (or a Desks line has a problem: press Build to see it).", "info");
+            return;
+        }
+        const box = byId("q-walking");
+        box.value = (box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : "") + missing.join("\n");
+        dataNote(`Added ${missing.length} walking line(s). Type the minutes at the end of each.`, "info");
+        box.focus();
+    });
+    byId("q-edit").addEventListener("click", () => {
+        const data = page.getData();
+        if (!data) {
+            dataNote("No data is loaded yet.", "warn");
+            return;
+        }
+        writeQuick(dataToQuick(data));
+        dataNote("Your loaded data is in the form. Change it, then press Build plan data.", "info");
+    });
 }
 function setupDataPanel() {
     const text = byId("data-text");
@@ -100,6 +155,7 @@ function setupDataPanel() {
     byId("data-clear").addEventListener("click", () => {
         page.clearData();
         text.value = "";
+        writeQuick({ source: "", dayLabel: "", places: "", desks: "", stock: "", walking: "" });
         try {
             localStorage.removeItem(STORAGE_KEY);
         }
@@ -135,7 +191,7 @@ function restoreSavedData() {
     }
     if (!saved)
         return;
-    if (!loadFromText(saved, "data saved in this browser")) {
+    if (!loadFromText(saved, "data saved in this browser", false)) {
         dataNote("Data saved in this browser earlier no longer passes the checks, so it was not loaded. Fix it below or clear it.", "warn");
         byId("data-text").value = saved;
     }
@@ -257,7 +313,7 @@ function renderPlan() {
         ol.append(el("li", { class: "stop" }, el("h3", {}, `Stop ${stop.order}: ${stop.deskName}`), stop.where ? el("p", { class: "muted" }, stop.where) : null, el("p", {}, el("strong", {}, "Pick up: "), stop.items.map((i) => `${i.quantity} × ${i.itemName}`).join(", ")), el("p", { class: "calc-label" }, "Time calculation"), el("ul", { class: "calc" }, ...stop.calc.map((c) => el("li", {}, c))), el("p", { class: "sources" }, "Sources: ", stop.sources.join(" · "))));
     }
     if (plan.stops.length)
-        box.append(ol);
+        box.append(renderTimeline(plan), ol);
     if (plan.excluded.length) {
         const ex = el("div", { class: "excluded" }, el("h3", {}, "Not included, and why"));
         for (const line of plan.excluded) {
@@ -266,6 +322,46 @@ function renderPlan() {
         box.append(ex);
     }
     holdButton.disabled = plan.stops.length === 0;
+}
+/**
+ * A to-scale bar from the start time to the last closing time: walking, waiting and
+ * checkout for each stop, and a marker where each visited desk closes. The text lines
+ * under each stop carry the same facts for screen readers.
+ */
+function renderTimeline(plan) {
+    const from = plan.startMinutes;
+    const last = Math.max(...plan.stops.map((s) => s.minutes.closes), ...plan.stops.map((s) => s.minutes.done));
+    const to = last + Math.max(15, Math.round((last - from) * 0.08));
+    const pct = (m) => `${(((m - from) / (to - from)) * 100).toFixed(2)}%`;
+    const width = (a, b) => `${(((b - a) / (to - from)) * 100).toFixed(2)}%`;
+    const bar = el("div", { class: "timeline-bar" });
+    for (const s of plan.stops) {
+        const m = s.minutes;
+        const seg = (cls, a, b, title) => {
+            if (b <= a)
+                return;
+            const d = el("div", { class: `tl-seg ${cls}`, title });
+            d.style.left = pct(a);
+            d.style.width = width(a, b);
+            bar.append(d);
+        };
+        seg("tl-walk", m.leave, m.arrive, `Walk to ${s.deskName}: ${formatTime(m.leave)}–${formatTime(m.arrive)}`);
+        seg("tl-wait", m.arrive, m.start, `Wait for ${s.deskName} to open`);
+        seg("tl-checkout", m.start, m.done, `Checkout at ${s.deskName}: ${formatTime(m.start)}–${formatTime(m.done)}`);
+        const label = el("span", { class: "tl-stop-label" }, String(s.order));
+        label.style.left = pct(m.start);
+        bar.append(label);
+        const close = el("div", { class: "tl-close", title: `${s.deskName} closes ${formatTime(m.closes)}` }, el("span", {}, `${s.order} closes ${formatTime(m.closes)}`));
+        close.style.left = pct(m.closes);
+        // Keep a label near either edge inside the bar.
+        const at = (m.closes - from) / (to - from);
+        if (at > 0.8)
+            close.classList.add("tl-close-right");
+        else if (at < 0.15)
+            close.classList.add("tl-close-left");
+        bar.append(close);
+    }
+    return el("figure", { class: "timeline", "aria-hidden": "true" }, bar, el("div", { class: "tl-scale" }, el("span", {}, formatTime(from)), el("span", {}, formatTime(to))), el("figcaption", {}, el("span", { class: "key tl-walk" }), " walk ", el("span", { class: "key tl-wait" }), " wait ", el("span", { class: "key tl-checkout" }), " checkout ", el("span", { class: "key tl-close-key" }), " desk closes"));
 }
 async function requestHoldFromPage() {
     const args = { expectedPlanVersion: page.getVersion() };
@@ -353,6 +449,7 @@ function renderAll() {
     }
 }
 setupDataPanel();
+setupQuickForm();
 setupControls();
 page.subscribe(renderAll);
 renderAll();

@@ -34,7 +34,7 @@ left out (the build prints a warning for it).
 | TypeScript compiles (strict) | `npm run build:ts` | pass |
 | Reference build/validator, check mode | `npm run check:network` | pass, one deliberate warning (no `cruse` block) |
 | Public-artifact checks: files present and parse, manifest references resolve, CORS lines in `_headers`, runtime unchanged by SHA-256, secret scan, **no demo or fixture data in `public/`**, empty initial state, data format documented | `npm run check:public` | 36/36 pass |
-| Unit and integration tests (planner, data validator, holds, agent graph through the reference runner with a scripted model and the runtime's `browser://mock`, empty state) | `npm run test:unit` | 41/41 pass |
+| Unit and integration tests (planner, data validator, holds, agent graph through the reference runner with a scripted model and the runtime's `browser://mock`, empty state) | `npm run test:unit` | 47/47 pass |
 | Everything above | `npm test` | pass |
 | Local server headers (`scripts/serve.mjs` applies `_headers`) | `curl -I` on manifest, network, worker; traversal probes | CORS and worker CSP present; `..` paths 404 |
 | Clean browser session (new origin, empty storage) | manual, in-app browser, `http://127.0.0.1:8092/` | see below |

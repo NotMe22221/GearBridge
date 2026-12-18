@@ -1,6 +1,7 @@
 # 90-second walkthrough: what to show, in order
 
-This is a cue sheet of **actions and timings**, not a script. Say it in your own words; the rules require you to
+This is a cue sheet of **actions and timings**. A fuller line-by-line version with suggested words is in
+`video/SCRIPT.md`. Say it in your own words; the rules require you to
 explain the project yourself (no AI-generated narration). Keep the whole video under 2:00.
 
 Before recording:
@@ -15,7 +16,7 @@ Before recording:
 | Time | On screen | You do | Point to make (in your words) |
 | --- | --- | --- | --- |
 | 0:00–0:10 | Empty state | Show the page as a first visitor sees it | The problem (several desks, different hours, one trip) and that it ships no invented data |
-| 0:10–0:20 | 0 · Your desks | Import your JSON file; point at the status line and your source | Your own data, validated field by field; it stays in this browser |
+| 0:10–0:20 | 0 · Your desks | Type your desks in the quick-entry form (or import JSON), press **List missing walking times**, then **Build plan data** | Your own data, validated field by field; it stays in this browser |
 | 0:20–0:35 | Request and plan | Add the items, point at Stop 1 / Stop 2, one calculation line and the sources line | Split pickup; earlier-closing desk first; every time comes with its maths and source |
 | 0:35–0:45 | Stock table and start time | Point at a not-fresh or out-of-service cell, then move the start time later | Stale or broken stock is never planned on; a missed closing time is shown with its calculation |
 | 0:45–0:55 | Request list | Remove an item, or ask the chat to drop it | The plan recomputes immediately |
