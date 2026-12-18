@@ -66,5 +66,5 @@ See `AI_USE_LOG.md`.
 
 ## License
 
-Not chosen yet (`UNLICENSED` in `package.json`). The bundled runtime and build script are Apache-2.0; see
-`vendor/agentify-website/PROVENANCE.md`.
+Apache License 2.0: see `LICENSE` and `NOTICE`. The bundled runtime, build script and test helper come from the
+agentic-web project, also under Apache-2.0; see `vendor/agentify-website/PROVENANCE.md`.

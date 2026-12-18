@@ -87,6 +87,6 @@ Optional, and your call because both publish the site: list it in the NANDA Inde
 ## 6. Before you submit
 
 - Follow `docs/SUBMISSION_CHECKLIST.md`.
-- Choose a license (`package.json` says `UNLICENSED` until you do). Apache-2.0 matches the bundled runtime.
+- Keep `LICENSE` and `NOTICE` (Apache-2.0) with the code.
 - Keep `public/runtime/LICENSE.txt` and `vendor/agentify-website/LICENSE-agentic-web.txt` with the code.
 - Re-run `npm test` after any edit to the HOCON or the manifest.

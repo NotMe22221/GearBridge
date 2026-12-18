@@ -12,7 +12,7 @@ Sources: Devpost official rules (sections 1, 3, 4, 6) and the Overview page, rea
 | Registered on Devpost ("Join hackathon") | your Devpost account | **You** |
 | Project is new, or significantly updated after Nov 11, 2026 8 pm PT | built Dec 17, 2026 (`AI_USE_LOG.md`) | Done; say "built during the Submission Period" in the description |
 | No financial or preferential support from the sponsor | your situation | **You**: confirm |
-| Original work you own; open-source parts used under their licenses and built upon | `vendor/agentify-website/PROVENANCE.md`; runtime `LICENSE.txt` kept; GearBridge code is new | Done; choose your own license (`package.json` says `UNLICENSED`) |
+| Original work you own; open-source parts used under their licenses and built upon | `vendor/agentify-website/PROVENANCE.md`; runtime `LICENSE.txt` kept; GearBridge code is new | Done; GearBridge is licensed Apache-2.0 (`LICENSE`, `NOTICE`) |
 | Third-party APIs used under their terms | only the visitor's own LLM provider, via BYOK; the runtime is Apache-2.0 | Done |
 
 ## B. What to create (rules §4 "Project Requirements")

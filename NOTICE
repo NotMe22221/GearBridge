@@ -1,0 +1,12 @@
+GearBridge
+Copyright 2026 Karthik Uppala
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software from the cognizant-ai-labs/agentic-web project
+(tag 0.1.0), also licensed under the Apache License, Version 2.0:
+  - public/runtime/ (browser runtime derived from cognizant-ai-lab/nsdeploy;
+    its license is in public/runtime/LICENSE.txt)
+  - vendor/agentify-website/build_network.mjs
+  - tests/scripted_model.mjs
+These files are included unchanged. See vendor/agentify-website/PROVENANCE.md.
