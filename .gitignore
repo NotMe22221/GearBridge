@@ -11,3 +11,9 @@ video/*.wav
 video/*.mp3
 video/*.local.*
 video/build/
+video/cards/.hyperframes/
+video/cards/renders/
+video/cards/node_modules/
+video/cards/.hyperframes/
+video/cards/renders/
+video/cards/node_modules/

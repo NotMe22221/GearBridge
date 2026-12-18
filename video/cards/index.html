@@ -1,0 +1,50 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[{"id":"title","type":"string","label":"Title","default":"GearBridge"},{"id":"tagline","type":"string","label":"Tagline","default":"One walk. Every item. Before the desks close."},{"id":"url","type":"string","label":"Live URL","default":"notme22221.github.io/GearBridge"},{"id":"proof","type":"string","label":"Proof line","default":"Stage 1 conformance check: PASS"},{"id":"repo","type":"string","label":"Repo line","default":"Apache-2.0 · github.com/NotMe22221/GearBridge"}]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0f5c4d;
+        --ink: #ffffff;
+        --note: #ffe9a8;
+        --font-display: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1920" data-height="1080">
+      <div
+        id="title-card"
+        data-composition-id="title-card"
+        data-composition-src="compositions/title.html"
+        data-start="0"
+        data-duration="4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="end-card"
+        data-composition-id="end-card"
+        data-composition-src="compositions/end.html"
+        data-start="4"
+        data-duration="6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

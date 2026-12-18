@@ -25,3 +25,20 @@ Before you upload, check that:
 - the EXAMPLE DATA label is visible whenever the example input is;
 - no key, no third-party logos (keep the provider settings closed), and no music you don't own;
 - it is public on YouTube, and the link is in the Devpost form.
+
+## Assets in this folder
+
+- `cards/`: a HyperFrames project with the **title card (0–4 s)** and **end card (4–10 s)**, 1920×1080, silent.
+  Checked with `hyperframes check` and frame snapshots. Not rendered yet, because FFmpeg is not installed on this PC.
+  After installing FFmpeg (`winget install --id Gyan.FFmpeg -e`), from `video/cards/`:
+
+  ```powershell
+  $env:HYPERFRAMES_BROWSER_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+  node "$env:USERPROFILE\.claude\skills\hyperframes\scripts\plugin-cli.mjs" render --end 4 -o ..\title-card.mp4
+  node "$env:USERPROFILE\.claude\skills\hyperframes\scripts\plugin-cli.mjs" render --start 4 -o ..\end-card.mp4
+  ```
+
+  The MP4s are kept out of git. Cut them in front of and after your screen recording.
+- `captions.srt`: draft English captions from the suggested lines above, timed to the table. Re-time them, or let
+  YouTube auto-sync them, after you record, and change any line you said differently.
+- `example-input.local.txt`: the example desks to paste on camera. Not committed.

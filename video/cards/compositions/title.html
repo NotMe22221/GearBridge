@@ -1,0 +1,30 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f5c4d; font-family: "Inter", sans-serif; color: #ffffff; }
+    #t-wrap { position: absolute; left: 240px; top: 330px; width: 1440px; }
+    #t-mark { width: 120px; height: 120px; border-radius: 26px; background: #ffffff; color: #0f5c4d; font-size: 84px; font-weight: 900; line-height: 120px; text-align: center; }
+    #t-title { position: absolute; left: 160px; top: -6px; font-size: 128px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+    #t-tagline { margin-top: 64px; font-size: 56px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+    #t-rule { margin-top: 44px; width: 1440px; height: 6px; background: #ffe9a8; transform-origin: left center; }
+    #t-event { margin-top: 30px; font-size: 34px; font-weight: 400; color: #ffe9a8; }
+  </style>
+  <div id="root" data-composition-id="title-card" data-width="1920" data-height="1080">
+    <div id="t-wrap">
+      <div id="t-mark" class="clip" data-start="0" data-duration="4" data-track-index="2">⇄</div>
+      <div id="t-title" class="clip" data-start="0" data-duration="4" data-track-index="3" data-var-text="title">GearBridge</div>
+      <div id="t-tagline" class="clip" data-start="0" data-duration="4" data-track-index="4" data-var-text="tagline">One walk. Every item. Before the desks close.</div>
+      <div id="t-rule" class="clip" data-start="0" data-duration="4" data-track-index="5"></div>
+      <div id="t-event" class="clip" data-start="0" data-duration="4" data-track-index="6">Open Agentic Web Challenge</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#t-mark", { scale: 0.9 }, { scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 0);
+    tl.fromTo("#t-title", { x: -16 }, { x: 0, duration: 0.5, ease: "power3.out" }, 0);
+    tl.fromTo("#t-tagline", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.35);
+    tl.fromTo("#t-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power2.inOut" }, 0.6);
+    tl.fromTo("#t-event", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 0.9);
+    tl.to(["#t-mark", "#t-title", "#t-tagline", "#t-rule", "#t-event"], { opacity: 0, duration: 0.3, ease: "power1.in" }, 3.65);
+    window.__timelines["title-card"] = tl;
+  </script>
+</template>
