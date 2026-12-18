@@ -1,4 +1,23 @@
-# Hosting GearBridge (steps for you to run; nothing has been hosted)
+# Hosting GearBridge
+
+**Current host: GitHub Pages**, at https://notme22221.github.io/GearBridge/. Every push to `main` runs
+`.github/workflows/pages.yml`: `npm ci`, then `npm test` (build, reference network check, public-file checks, tests),
+then a check that the build left the committed `public/` unchanged, then publishes `public/`, including `.well-known/`.
+Nothing is deployed if any step fails.
+
+Verified on the live site (2026-12-17): all public files return 200 with the right content types, and GitHub Pages
+sends `Access-Control-Allow-Origin: *` on every file, so the spec's CORS rule is met. The runtime boots with
+6 site actions. Two limits of GitHub Pages:
+
+- **No custom headers.** `_headers` and `.htaccess` are published but not applied, so the sandbox worker's CSP is not
+  sent. GearBridge declares no coded tools, so that worker never runs.
+- **Shared origin.** Every GitHub Pages project site of the `NotMe22221` account shares the origin
+  `https://notme22221.github.io`. Pages on that origin, including your other projects, can read each other's
+  `localStorage`: the desk data GearBridge saves, and the BYOK key if a visitor saves one there. Only your own code is
+  on that origin today, but if this matters, use a custom domain, a separate account or organization, or another
+  host (below).
+
+The rest of this file covers checks and other hosts.
 
 `public/` is the whole site. It is static: HTML, CSS, JavaScript modules and JSON. No server code, no build on
 the host, no secrets, and no desk data (visitors load their own).
@@ -40,8 +59,8 @@ Any static host that serves `.js` as JavaScript and lets you set response header
   publish directory `public` and no build command (or build command `npm run build`).
 - **Cloudflare Pages** (also reads `_headers`): output directory `public`.
 - **Apache** (reads `public/.htaccess` when `mod_headers` is on): upload the contents of `public/`.
-- **GitHub Pages**: works for the page, but you **cannot set CORS headers**. Same-origin use is fine. Other
-  origins fetching your manifest depends on GitHub's default headers. Check with step 4.
+- **GitHub Pages** (in use): sends `Access-Control-Allow-Origin: *` on everything; cannot set other headers. See the
+  top of this file.
 - **Vercel**: add a `vercel.json` (not included) with the same headers as `_headers`.
 
 Use HTTPS (spec: production MUST use HTTPS). Host at the domain root if you can: tools look for `.well-known/` at
@@ -49,7 +68,7 @@ the root.
 
 ## 4. Check the hosted site
 
-Replace `https://YOUR-SITE` below:
+For the current site, `YOUR-SITE` is `notme22221.github.io/GearBridge`. Replace `https://YOUR-SITE` below:
 
 ```powershell
 curl.exe -sI https://YOUR-SITE/agent-manifest.json

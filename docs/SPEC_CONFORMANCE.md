@@ -83,8 +83,11 @@ run `npm test`.
 2. **No data ships, so a judge must load data to see a plan.** The rules say judges may judge from the video,
    description and screenshots alone, but anyone who opens the URL sees the empty state first. Your text description
    must say how to load data (see `SUBMISSION_CHECKLIST.md`).
-3. **CORS on a real host is unverified.** The `_headers` rules are applied and checked by the local server, but no
-   host has served them yet. Use the curl commands in `HOSTING.md` after hosting.
+3. **Hosted on GitHub Pages; CORS verified, other headers not possible.** Every public file is served with
+   `Access-Control-Allow-Origin: *`. The sandbox worker's CSP from `_headers` is not sent, because Pages has no custom
+   headers; GearBridge declares no coded tools, so the worker never runs. All the account's Pages sites share the
+   origin `notme22221.github.io`, so their `localStorage` is shared too (see `HOSTING.md`); spec §4 warns that a BYOK
+   key is exposed to other scripts on the same origin.
 4. **Cross-site interop is not built.** Spec §6 lists loading a peer network from a second origin, key isolation from
    the peer and private-context filtering. GearBridge publishes `peer_policy: closed` and calls no peers. Not
    demonstrated.

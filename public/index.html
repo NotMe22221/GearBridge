@@ -7,7 +7,22 @@
   <meta name="description" content="GearBridge: an open agentic website. A browser-run agent network plans one walk to collect borrowed equipment from several desks before they close, using desk data you enter.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <script type="module" src="js/site/app.js"></script>
+  <script type="module" src="js/site/app.js" onerror="gearbridgeLoadFailed()"></script>
+  <script>
+    // If the page script or one of its modules fails to download, say so instead of
+    // leaving buttons that silently do nothing.
+    function gearbridgeLoadFailed() {
+      var show = function () {
+        var m = document.getElementById("data-message");
+        m.textContent = "GearBridge could not load all of its files, so the buttons will not work. Reload the page.";
+        m.className = "message warn";
+        var s = document.getElementById("assistant-status");
+        if (s) s.textContent = "Not loaded. Reload the page.";
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show);
+      else show();
+    }
+  </script>
 </head>
 <body>
   <header class="site-header">

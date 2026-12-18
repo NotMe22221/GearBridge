@@ -3,6 +3,9 @@
 **An open agentic website that plans one walk to collect borrowed equipment from several desks before they close.**
 Built for the Open Agentic Web Challenge, against the agentic-web spec at tag `0.1.0` (MVP Profile 0.2).
 
+**Live site:** https://notme22221.github.io/GearBridge/ (GitHub Pages, deployed by `.github/workflows/pages.yml` after
+every check passes). Network URL (spec §3.2): `https://notme22221.github.io/GearBridge/gearbridge`.
+
 GearBridge **ships with no desk data**. You load your own desks, stock, opening hours and walking times as JSON
 (paste, import a file, or start from an empty template). Every field is validated before use; see
 [`public/DATA_FORMAT.md`](public/DATA_FORMAT.md). Until you load data, the page shows an empty state. Demo holds live
