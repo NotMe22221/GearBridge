@@ -1,0 +1,3 @@
+# Keep the vendored reference runtime byte-for-byte (vendor/agentify-website/runtime.sha256 checks it).
+public/runtime/** -text
+vendor/agentify-website/runtime.sha256 -text

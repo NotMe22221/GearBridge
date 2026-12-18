@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "source": "TEST FIXTURE ONLY - fictional desks for automated tests; never shipped",
+  "dayLabel": "Fixture day",
+  "staleAfterMinutes": 120,
+  "locations": [
+    { "id": "union", "name": "Fixture Union" },
+    { "id": "west_dorms", "name": "Fixture Dorms" },
+    { "id": "lib", "name": "Fixture Library" },
+    { "id": "annex", "name": "Fixture Annex" }
+  ],
+  "desks": [
+    { "id": "north", "name": "Fixture North Desk", "where": "Fixture Library, lower level", "locationId": "lib", "opens": "09:00", "closes": "17:00", "checkoutMinutes": 10 },
+    { "id": "river", "name": "Fixture River Desk", "where": "Fixture Annex, room 1", "locationId": "annex", "opens": "12:00", "closes": "18:30", "checkoutMinutes": 15 }
+  ],
+  "items": [
+    { "id": "camera_kit", "name": "Camera kit" },
+    { "id": "tripod", "name": "Tripod" },
+    { "id": "lav_mic", "name": "Lav mic pair" },
+    { "id": "led_panel", "name": "LED panel" },
+    { "id": "projector", "name": "Projector" },
+    { "id": "soldering_station", "name": "Soldering station" },
+    { "id": "cordless_drill", "name": "Cordless drill" }
+  ],
+  "stock": [
+    { "deskId": "north", "itemId": "camera_kit", "count": 2, "verifiedAt": "15:40" },
+    { "deskId": "north", "itemId": "tripod", "count": 3, "verifiedAt": "15:40" },
+    { "deskId": "north", "itemId": "lav_mic", "count": 0, "verifiedAt": "15:40" },
+    { "deskId": "north", "itemId": "led_panel", "count": 1, "verifiedAt": "15:40" },
+    { "deskId": "north", "itemId": "projector", "count": 1, "verifiedAt": "15:40" },
+    { "deskId": "river", "itemId": "camera_kit", "count": 0, "verifiedAt": "15:55" },
+    { "deskId": "river", "itemId": "tripod", "count": 2, "verifiedAt": "15:55" },
+    { "deskId": "river", "itemId": "lav_mic", "count": 3, "verifiedAt": "15:55" },
+    { "deskId": "river", "itemId": "led_panel", "count": 4, "verifiedAt": "09:05" },
+    { "deskId": "river", "itemId": "projector", "count": 1, "verifiedAt": "15:55" },
+    { "deskId": "river", "itemId": "soldering_station", "count": 2, "status": "out_of_service", "verifiedAt": "15:55" },
+    { "deskId": "river", "itemId": "cordless_drill", "count": 1, "verifiedAt": "15:55" }
+  ],
+  "walkingMinutes": [
+    { "from": "union", "to": "lib", "minutes": 12 },
+    { "from": "union", "to": "annex", "minutes": 18 },
+    { "from": "lib", "to": "annex", "minutes": 14 },
+    { "from": "west_dorms", "to": "lib", "minutes": 20 },
+    { "from": "west_dorms", "to": "annex", "minutes": 9 }
+  ],
+  "travelSource": "Fixture walking table"
+}

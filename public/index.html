@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GearBridge · equipment pickup planner</title>
+  <meta name="description" content="GearBridge: an open agentic website. A browser-run agent network plans one walk to collect borrowed equipment from several desks before they close, using desk data you enter.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/site/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="brand"><span class="logo" aria-hidden="true">⇄</span> GearBridge</p>
+      <p class="tagline">Plan one walk that collects your borrowed equipment from several desks, before they close.</p>
+      <p class="info-banner" role="note">Uses only the desk data you load. It stays in this browser. Holds are local demo holds: nothing is ever booked.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card" aria-labelledby="data-heading">
+      <h2 id="data-heading">0 · Your desks</h2>
+      <p id="data-status"></p>
+      <p>Load the desks you use, as JSON: their hours, checkout time, what they have and when it was checked, and walking times. The format is in <a href="DATA_FORMAT.md">DATA_FORMAT.md</a>. GearBridge checks every field before using it.</p>
+      <label for="data-text" class="block-label">Desk data (JSON)</label>
+      <textarea id="data-text" rows="8" spellcheck="false" placeholder="Paste your desk data here, choose a .json file, or start from the empty template."></textarea>
+      <div class="inline-form">
+        <button id="data-load" type="button" class="primary">Load</button>
+        <label class="file-label">Import .json file <input id="data-file" type="file" accept="application/json,.json"></label>
+        <button id="data-template" type="button" class="secondary">Empty template</button>
+        <button id="data-export" type="button" class="secondary">Show my data as JSON</button>
+        <button id="data-clear" type="button" class="link-button">Clear my data</button>
+      </div>
+      <p id="data-message" class="message" role="status"></p>
+      <ul id="data-errors" class="data-errors" hidden></ul>
+    </section>
+
+    <section id="empty-state" class="card empty-state" aria-labelledby="empty-heading">
+      <h2 id="empty-heading">No desk data yet</h2>
+      <p>GearBridge ships with no desks, stock or hours, so there is nothing to plan yet. Load your own desk data above. Then pick the equipment you need, and GearBridge and its agents will build a pickup plan with the time calculation and sources for each stop.</p>
+    </section>
+
+    <div id="planner" class="grid" hidden>
+      <section class="card" aria-labelledby="request-heading">
+        <h2 id="request-heading">1 · Your request</h2>
+        <ul id="request-list" class="request-list" aria-live="polite"></ul>
+        <form id="add-form" class="inline-form">
+          <label for="add-item">Add</label>
+          <select id="add-item"></select>
+          <label for="add-qty" class="sr-only">Quantity</label>
+          <input id="add-qty" type="number" min="1" max="5" value="1" inputmode="numeric">
+          <button type="submit" class="secondary">Add</button>
+        </form>
+
+        <h3>Start</h3>
+        <div class="inline-form">
+          <label for="start-location">From</label>
+          <select id="start-location"></select>
+          <label for="start-time">at</label>
+          <input id="start-time" type="time" step="300">
+        </div>
+        <p class="muted"><span id="day-label"></span> Stock freshness is judged at your start time.</p>
+
+        <h3>Simulate an unavailable tool</h3>
+        <div id="outage-toggles" class="toggles"></div>
+      </section>
+
+      <section class="card plan" aria-labelledby="plan-heading">
+        <h2 id="plan-heading">2 · Pickup plan <span id="plan-version" class="muted small"></span></h2>
+        <div id="plan-body" aria-live="polite"></div>
+        <p id="plan-message" class="message" role="status"></p>
+        <p><button id="hold-button" type="button" class="primary">Request demo hold…</button></p>
+        <h3>Demo holds (this tab only)</h3>
+        <div id="holds"></div>
+      </section>
+    </div>
+
+    <section id="inventory-section" class="card" aria-labelledby="inventory-heading" hidden>
+      <h2 id="inventory-heading">Your stock and hours</h2>
+      <div class="table-scroll"><table id="inventory" class="inventory"></table></div>
+      <div id="hours"></div>
+    </section>
+
+    <section id="assistant" class="card assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">3 · Ask the GearBridge agents</h2>
+      <p>A coordinator agent asks a <strong>stock agent</strong> and an <strong>hours-and-travel agent</strong>, then builds the plan with this page's own tools. The network runs in your browser from <a href="agent-manifest.json">agent-manifest.json</a> and <a href="gearbridge.network.json">gearbridge.network.json</a>.</p>
+      <p class="assistant-note">To chat, bring your own LLM key in the settings below. Your messages and the desk data you loaded go to the provider you choose; the key stays in this browser. A demo hold always asks you first and shows its destination and details.</p>
+      <p id="assistant-status" role="status">Loading the agent network… If this stays, the assistant could not load; the planner above still works.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>GearBridge, an Open Agentic Web Challenge entry. It ships with no desk data and books nothing. Agent runtime: the agentic-web 0.1.0 reference runtime (nsdeploy-derived, Apache-2.0), unmodified.
+      Public files: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="gearbridge.network.json">gearbridge.network.json</a> · <a href="gearbridge.hocon">gearbridge.hocon</a> · <a href="links.json">links.json</a> · <a href=".well-known/nsdeploy.json">.well-known/nsdeploy.json</a> · <a href="DATA_FORMAT.md">DATA_FORMAT.md</a></p>
+  </footer>
+</body>
+</html>

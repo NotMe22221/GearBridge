@@ -1,0 +1,83 @@
+{
+  "brand": "GearBridge Agents",
+  "networks": [
+    {
+      "name": "gearbridge",
+      "front_man": "gearbridge_coordinator",
+      "hocon": "./gearbridge.network.json",
+      "description": "GearBridge agents plan one walk that collects borrowed equipment from several desks before they close, using desk data you load on the page.",
+      "tags": [
+        "agentified-website",
+        "campus",
+        "equipment",
+        "pickup-planning"
+      ],
+      "sample_queries": [
+        "Can I get everything on my list today, and in what order?",
+        "Why is one of my items not in the plan?",
+        "Drop the first item on my list and re-plan.",
+        "Hold the current plan for me.",
+        "Book the 3D printer room for next Tuesday."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.openai.com/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. GearBridge does not contact other agent sites."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "gearbridge",
+    "front_man": "gearbridge_coordinator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f5c4d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "gearbridge",
+        "front_man": "gearbridge_coordinator",
+        "aliases": [
+          "gearbridge",
+          "gearbridge_coordinator"
+        ],
+        "url": "gearbridge"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./js/site/site-actions.js",
+    "agentTools": [
+      "get_request",
+      "check_stock",
+      "check_hours_travel",
+      "build_pickup_plan",
+      "remove_item",
+      "request_demo_hold"
+    ]
+  }
+}
